@@ -35,7 +35,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  static const int _cardCount = 6;
+  static const int _cardCount = 5;
   bool _openingPack = false;
 
   late final AnimationController _c = AnimationController(
@@ -110,17 +110,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       onTap: () => widget.onOpen(Dest.device),
     );
 
-    final Widget aboutCard = _BigCard(
-      index: 5,
-      controller: _c,
-      count: _cardCount,
-      title: '关于同步器',
-      desc: '版本、固件与协议',
-      icon: AppIcons.info,
-      tint: tone.muted,
-      onTap: () => _about(context),
-    );
-
     final Widget smallRow = _SmallRow(
       index: 2,
       controller: _c,
@@ -166,16 +155,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       const SizedBox(height: 12),
       packCard,
       const SizedBox(height: 12),
-      if (wide)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(child: deviceCard),
-            const SizedBox(width: 14),
-            Expanded(child: aboutCard),
-          ],
-        )
-      else ...<Widget>[deviceCard, const SizedBox(height: 12), aboutCard],
+      deviceCard,
     ];
 
     final bool rail = Layout.isRail(context);
@@ -197,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Chaos 同步器',
+                      'ChaosConnect',
                       style: theme.textTheme.headlineMedium?.copyWith(color: tone.onField),
                     ),
                     const SizedBox(height: 6),
@@ -265,46 +245,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('保存失败: ' + e.toString())));
     }
-  }
-
-  void _about(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        final PageTone tone = ToneScope.of(context);
-        final ThemeData theme = Theme.of(context);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: PaperCard(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text('Chaos 同步器', style: theme.textTheme.titleLarge),
-                const SizedBox(height: 4),
-                Text(
-                  '版本 2.0.0',
-                  style: theme.textTheme.bodyMedium?.copyWith(color: tone.muted),
-                ),
-                const SizedBox(height: 14),
-                Text('小米手环 10 Pro / 9 Pro', style: theme.textTheme.bodySmall),
-                Text('固件 3.101.043 · 3.1.187', style: theme.textTheme.bodySmall),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('知道了'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
   }
 }
 

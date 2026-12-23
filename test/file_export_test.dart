@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:chaos_bandpack/chaos/file_engine.dart';
-import 'package:chaos_bandpack/chaos/file_export.dart';
-import 'package:chaos_bandpack/protocol/cc_client.dart';
-import 'package:chaos_bandpack/protocol/frame_link.dart';
-import 'package:chaos_bandpack/protocol/ops.dart';
+import 'package:chaos_connect/chaos/file_engine.dart';
+import 'package:chaos_connect/chaos/file_export.dart';
+import 'package:chaos_connect/protocol/cc_client.dart';
+import 'package:chaos_connect/protocol/frame_link.dart';
+import 'package:chaos_connect/protocol/ops.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,7 +12,7 @@ import 'fake_device.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.chaos.chaos_bandpack/documents');
+  const channel = MethodChannel('com.chaos.chaosconnect/documents');
   const plugins = '/data/chaos/plugins';
   const destination = 'content://documents/导出数据';
   final messenger =

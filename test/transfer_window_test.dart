@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:chaos_bandpack/chaos/transfer_window.dart';
+import 'package:chaos_connect/chaos/transfer_window.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

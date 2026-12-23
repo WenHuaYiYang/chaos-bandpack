@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../chaos/delivery.dart';
+import '../../chaos/diagnostics.dart';
 import '../../chaos/file_engine.dart';
+import '../../chaos/connect_settings.dart';
 import '../../chaos/session.dart';
 import '../../chaos/session_scope.dart';
 import '../../chaos/spp_transport.dart' show SppPeer;
@@ -17,6 +19,7 @@ import '../component/feedback_banner.dart';
 import '../component/link_pulse.dart';
 import '../component/maker_route.dart';
 import '../component/plugin_install_sheet.dart';
+import '../component/segmented.dart';
 import '../../project/project_store.dart';
 import '../../chaos/beauty_sync.dart';
 import '../../chaos/plugin_sync.dart';
@@ -24,6 +27,7 @@ import '../../pack/chaos_plugin_pack.dart';
 import '../../pack/official_plugins.dart';
 import '../component/plugin_grant_dialog.dart';
 import 'files_screen.dart';
+import 'log_screen.dart';
 import 'nsh_screen.dart';
 import '../component/maker_scaffold.dart';
 import '../component/paper_card.dart';
@@ -43,9 +47,7 @@ class DeviceScreen extends StatefulWidget {
 enum _DeviceAction { link, files, install, plugin, nsh }
 enum _NativeAction { enable, disable, delete, load }
 
-class _DeviceScreenState extends State<DeviceScreen> {
-  static const String _rootPath = '/data/chaos';
-
+class _DeviceScreenState extends State<DeviceScreen> with WidgetsBindingObserver {
   /// 会话归应用外壳所有 —— 切到别的页再回来链路还在, 不必重新握手。
   late final ChaosSession _session;
   FileEngine? _readyEngine;
@@ -57,13 +59,56 @@ class _DeviceScreenState extends State<DeviceScreen> {
   /// 这一次进页面后有没有真的搜过。用来区分"还没搜"和"搜了但附近没有"。
   bool _searched = false;
 
+  /// 连接方式与 AuthKey 的本地副本。会话只负责当前链路，持久化留在设置里。
+  ConnectSettings? _settings;
+  ConnectMethod _method = ConnectMethod.spp;
+  AuthKey? _authKey;
+  bool _settingsLoaded = false;
+  DateTime? _lastAutoRefresh;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _session = SessionScope.read(context);
     _readyEngine = _activeEngine;
     _session.addListener(_onSession);
+    // 转成连接方式与 AuthKey 需要异步读本地存储；读完后才决定扫哪条链路。
+    unawaited(_loadConnectSettings());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state != AppLifecycleState.resumed) return;
+    if (!mounted || !_settingsLoaded || _busy) return;
+    if (_session.state != LinkState.idle) return;
+    final now = DateTime.now();
+    // 从系统蓝牙设置配对完回来时自动刷新，不用再手动点一次搜索。
+    if (_lastAutoRefresh != null &&
+        now.difference(_lastAutoRefresh!) < const Duration(seconds: 3)) {
+      return;
+    }
+    _lastAutoRefresh = now;
+    logDiagnostic('应用回到前台，自动刷新设备列表');
+    unawaited(_guard((_) => _session.scan(), action: _DeviceAction.link));
+  }
+
+  Future<void> _loadConnectSettings() async {
+    ConnectSettings? settings;
+    try {
+      settings = await ConnectSettings.load();
+    } catch (_) {
+      // 没有插件（测试/桌面预览）时仍可用默认的 SPP。
+    }
+    if (!mounted) return;
+    setState(() {
+      _settings = settings;
+      _method = settings?.method ?? ConnectMethod.spp;
+      _authKey = settings?.authKey;
+      _settingsLoaded = true;
+    });
+    _session.setMethod(_method);
     // 只在还没连上时扫一次: 断开重进页面不该把已连的链路打断。
     // 必须推迟到首帧之后 —— scan() 会立刻 notifyListeners, 而 initState 处于
     // build 阶段, 当场通知会让 SessionScope 在构建中标记为需要重建并断言失败。
@@ -96,6 +141,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _session.removeListener(_onSession);
     super.dispose();
   }
@@ -137,8 +183,29 @@ class _DeviceScreenState extends State<DeviceScreen> {
     _ => error.toString().replaceFirst('Bad state: ', ''),
   };
 
-  Future<void> _connect(BandDevice device) =>
-      _guard((_) => _session.connect(device));
+  /// 按当前连接方式接一台手环。BLE 要求先有 AuthKey，缺了就当场输入，
+  /// 不把“认证失败”拖到链路建立之后才告诉用户。
+  Future<void> _connect(BandDevice device) async {
+    if (_method == ConnectMethod.ble) {
+      AuthKey? key = _authKey;
+      key ??= await _promptAuthKey();
+      if (key == null) {
+        if (mounted) {
+          setState(() => _notes[_DeviceAction.link] = const ActionFeedback.info(
+                'BLE 连接需要 AuthKey。请先填写 32 位十六进制密钥。',
+              ));
+        }
+        return;
+      }
+      final authKey = key;
+      await _guard((_) async {
+        await _session.connectBle(device, authKey);
+        if (_session.isReady) await _settings?.setLastBleAddress(device.address);
+      });
+      return;
+    }
+    await _guard((_) => _session.connect(device));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -147,6 +214,11 @@ class _DeviceScreenState extends State<DeviceScreen> {
       title: '设备',
       subtitle: _subtitle(),
       actions: <Widget>[
+        IconButton(
+          tooltip: '运行日志',
+          onPressed: _openLog,
+          icon: const Icon(AppIcons.info),
+        ),
         if (_ready)
           IconButton(
             tooltip: '断开',
@@ -170,23 +242,135 @@ class _DeviceScreenState extends State<DeviceScreen> {
     );
   }
 
-  String _subtitle() => _session.releasing
-      ? '正在释放旧连接…'
-      : switch (_session.state) {
-        LinkState.idle => _session.adapter == 'on' ? '选择一台已配对的手环' : '蓝牙不可用',
-        LinkState.scanning => '正在读已配对设备…',
-        LinkState.connecting => _session.canceling ? '正在取消…' : '正在打开蓝牙串口…',
-        LinkState.handshaking => _session.canceling ? '正在取消…' : '正在等待手环握手…',
-        LinkState.ready => _session.connected?.name ?? '已连接',
-        LinkState.failed => '未连接',
-      };
+  String _subtitle() {
+    final bool ble = _method == ConnectMethod.ble;
+    return _session.releasing
+        ? '正在释放旧连接…'
+        : switch (_session.state) {
+            LinkState.idle => _session.adapter == 'on'
+                ? (ble ? '选择一台 BLE 手环（需要 AuthKey）' : '选择一台已配对的手环')
+                : '蓝牙不可用',
+            LinkState.scanning => ble ? '正在搜索 BLE 手环…' : '正在读已配对设备…',
+            LinkState.connecting => _session.canceling
+                ? '正在取消…'
+                : (ble ? '正在建立 BLE 并认证…' : '正在打开蓝牙串口…'),
+            LinkState.handshaking => _session.canceling
+                ? '正在取消…'
+                : (ble ? 'BLE 已认证，正在等待手环握手…' : '正在等待手环握手…'),
+            LinkState.ready => _session.connected?.name ?? '已连接',
+            LinkState.failed => '未连接',
+          };
+  }
+
+  /// 切换连接方式并保存。已连接的链路不允许被偷偷换掉。
+  Future<void> _changeMethod(ConnectMethod value) async {
+    if (value == _method || _busy || _session.isConnecting || _session.isReady || _session.releasing) {
+      return;
+    }
+    setState(() {
+      _method = value;
+      _notes.remove(_DeviceAction.link);
+    });
+    _session.setMethod(value);
+    try {
+      final settings = _settings ??= await ConnectSettings.load();
+      await settings.setMethod(value);
+    } catch (_) {
+      // 存储不可用时仍允许本次会话使用所选方式。
+    }
+    if (value == ConnectMethod.ble && _authKey == null) {
+      await _promptAuthKey();
+    }
+    if (!mounted) return;
+    unawaited(_guard((_) => _session.scan(), action: _DeviceAction.link));
+  }
+
+  /// 输入/更换 AuthKey。保存后返回解析好的密钥；取消或格式错返回 null。
+  Future<AuthKey?> _promptAuthKey({AuthKey? initial}) async {
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (_) => _AuthKeyDialog(initial: initial?.hex),
+    );
+    if (!mounted || raw == null) return null;
+    final key = AuthKey.tryParse(raw);
+    final messenger = ScaffoldMessenger.of(context);
+    if (key == null) {
+      messenger.showSnackBar(const SnackBar(content: Text('AuthKey 格式不对，需要 32 位十六进制')));
+      return null;
+    }
+    try {
+      final settings = _settings ??= await ConnectSettings.load();
+      await settings.saveAuthKey(key);
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('AuthKey 保存失败，仅本次会话有效')));
+    }
+    if (mounted) {
+      setState(() {
+        _authKey = key;
+        _notes.remove(_DeviceAction.link);
+      });
+    }
+    return key;
+  }
+
+  Future<void> _editAuthKey() async {
+    await _promptAuthKey(initial: _authKey);
+  }
+
+  /// 配对流程的说明与快捷入口。经典蓝牙的“可发现窗口”和系统配对弹窗
+  /// 都不归应用控制，只能把正确顺序讲清楚，并直接送到系统设置。
+  Future<void> _showPairingGuide() async {
+    final action = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('配对手环'),
+        scrollable: true,
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text('1. 手环：ChaosConnect → 蓝牙配对 → 点「发起蓝牙配对」。'),
+            SizedBox(height: 6),
+            Text('2. 确认状态行是「配对窗口已开启（60秒）」。'),
+            SizedBox(height: 6),
+            Text(
+              '如果显示「正在配对，请在手机确认」，先把「启用蓝牙配对」关掉再打开，'
+              '不要在手环上选手机；那是手环主动连手机，手环不会对外可发现。',
+            ),
+            SizedBox(height: 12),
+            Text('3. 手机：点下面的「打开系统蓝牙设置」，搜索 Xiaomi Smart Band 10 Pro … 并配对。'),
+            SizedBox(height: 6),
+            Text('4. 配对完回到本应用，设备列表会自动刷新，点手环连接。'),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('关闭')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 'refresh'),
+            child: const Text('刷新设备'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, 'settings'),
+            child: const Text('打开系统蓝牙设置'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (action == 'settings') {
+      await _session.openBluetoothSettings();
+    } else if (action == 'refresh') {
+      await _guard((_) => _session.scan(), action: _DeviceAction.link);
+    }
+  }
 
   Widget _linkCard(PageTone tone) {
     final bool ready = _ready;
     final bool searching = _session.searching;
     final bool releasing = _session.releasing;
-    final bool locked = _busy || searching || releasing || _session.isConnecting ||
-        _session.state == LinkState.scanning;
+    final bool scanning = _session.state == LinkState.scanning;
+    final bool ble = _method == ConnectMethod.ble;
+    final bool locked = _busy || searching || releasing || _session.isConnecting || scanning;
     final BandDevice? reconnect = _session.state == LinkState.failed
         ? _session.reconnectDevice
         : null;
@@ -200,7 +384,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             children: <Widget>[
               LinkPulse(
                 active: ready,
-                busy: _session.isConnecting || searching || releasing,
+                busy: _session.isConnecting || searching || scanning || releasing,
                 size: 58,
               ),
               const SizedBox(width: 14),
@@ -218,7 +402,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
                         ),
                       ),
                       child: Text(
-                        (ready ? _session.connected?.name : reconnect?.name) ?? '已配对的手环',
+                        (ready ? _session.connected?.name : reconnect?.name) ??
+                            (ble ? 'BLE 手环' : '已配对的手环'),
                         key: ValueKey<String>(
                           (ready ? _session.connected?.address : reconnect?.address) ?? 'none',
                         ),
@@ -231,7 +416,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                           ? '已握手'
                           : _session.isConnecting
                               ? '正在接通'
-                              : searching
+                              : (searching || scanning)
                                   ? '正在搜索'
                                   : reconnect != null
                                       ? '连接已断开'
@@ -247,7 +432,36 @@ class _DeviceScreenState extends State<DeviceScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          Opacity(
+            opacity: locked ? 0.55 : 1,
+            child: IgnorePointer(
+              ignoring: locked,
+              child: Segmented<ConnectMethod>(
+                value: _method,
+                height: 38,
+                items: const <ConnectMethod, String>{
+                  ConnectMethod.spp: 'Chaos 协议配对',
+                  ConnectMethod.ble: '经典配对（BLE）',
+                },
+                onChanged: (value) => unawaited(_changeMethod(value)),
+              ),
+            ),
+          ),
+          if (ble) ...<Widget>[
+            const SizedBox(height: 6),
+            SettingRow(
+              title: 'AuthKey',
+              subtitle: _authKey == null
+                  ? '未保存 · BLE 连接前需要 32 位十六进制密钥'
+                  : '已保存 ${_authKey!.masked} · 指纹 ${authKeyFingerprint(_authKey!)}',
+              trailing: TextButton(
+                onPressed: locked ? null : _editAuthKey,
+                child: Text(_authKey == null ? '填写' : '更换'),
+              ),
+            ),
+          ],
+          const SizedBox(height: 6),
           if (canCancel)
             Align(
               alignment: Alignment.centerLeft,
@@ -265,13 +479,22 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 label: const Text('重连'),
               ),
             ),
-          if (!ready && _session.devices.isEmpty && !searching)
+          if (!ready && !ble && _session.devices.isEmpty && !searching)
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: locked ? null : () => _guard((_) => _session.scan()),
                 icon: const Icon(AppIcons.refresh, size: 18),
                 label: Text(_session.adapter == 'on' ? '重新读取已配对' : '检查蓝牙'),
+              ),
+            ),
+          if (!ready && ble)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: locked ? null : () => _guard((_) => _session.scan()),
+                icon: const Icon(AppIcons.search, size: 18),
+                label: Text(scanning ? '正在搜索…' : '搜索 BLE 手环'),
               ),
             ),
           for (final BandDevice d in _session.devices)
@@ -285,7 +508,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
             ),
           if (!ready) ...<Widget>[
             const SizedBox(height: 6),
-            _searchBlock(tone, searching: searching, locked: locked),
+            if (ble)
+              _bleHint(tone, searching: searching, scanning: scanning)
+            else
+              _searchBlock(tone, searching: searching, locked: locked),
           ],
           if (ready)
             Text(
@@ -294,6 +520,39 @@ class _DeviceScreenState extends State<DeviceScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  /// BLE 没有“配对”这一步，说明项要讲清楚前提，否则搜不到时用户会以为是
+  /// 手机或 ChaosConnect 坏了。
+  Widget _bleHint(PageTone tone, {required bool searching, required bool scanning}) {
+    final bool noKey = _authKey == null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (searching || scanning)
+          Row(
+            children: <Widget>[
+              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox(width: 8),
+              Text('正在搜索附近的 BLE 手环，最多约 8 秒…', style: TextStyle(fontSize: 12, color: tone.muted)),
+            ],
+          )
+        else if (_session.devices.isEmpty)
+          Text(
+            '还没搜到 BLE 手环。手环需曾被小米运动健康绑定；Mi Fitness 必须完全退出，'
+            '否则同一台手环会被它占着。手环停在哪个界面都可以连。',
+            style: TextStyle(fontSize: 12, color: tone.muted),
+          ),
+        if (noKey)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              '还没有 AuthKey：点上面的「填写」。没有密钥只能走 Chaos 协议配对。',
+              style: TextStyle(fontSize: 12, color: tone.muted),
+            ),
+          ),
+      ],
     );
   }
 
@@ -312,11 +571,18 @@ class _DeviceScreenState extends State<DeviceScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Divider(height: 22, color: tone.muted.withValues(alpha: 0.18)),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            '已配对列表只显示检测到 ChaosConnect 服务的手环；附近搜索只保留小米手环。',
+            style: TextStyle(fontSize: 11.5, color: tone.muted),
+          ),
+        ),
         Row(
           children: <Widget>[
             Expanded(
               child: Text(
-                searching ? '正在搜索附近的设备…' : '附近的设备',
+                searching ? '正在搜索附近的小米手环…' : '附近的小米手环',
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
@@ -328,7 +594,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              '大约十秒。手环那边先打开 ChaosConnect, 点「发起蓝牙配对」, 它才会对外应答。',
+              '大约十秒。手环先打开 ChaosConnect 并点「发起蓝牙配对」。如果手环显示“请在手机确认”，'
+              '配对请求可能在系统通知栏；下拉通知栏，或点下面的「打开系统蓝牙设置」完成配对。',
               style: TextStyle(fontSize: 11.5, color: tone.muted),
             ),
           ),
@@ -336,7 +603,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              '附近没有搜到新设备。手环要停在 ChaosConnect 的配对页才会应答; 已经配过对的直接在上面那一栏点它。',
+              '附近没有搜到小米手环。先在手环上点「发起蓝牙配对」，确认状态行是'
+              '「配对窗口已开启（60秒）」，再在 60 秒内搜索；手机系统蓝牙设置里'
+              '也应能看到「Xiaomi Smart Band 10 Pro …」。',
               style: TextStyle(fontSize: 12, color: tone.muted),
             ),
           ),
@@ -349,12 +618,19 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 ? null
                 : TextButton(
                     onPressed: () => _guard((current) async {
-                      final bool ok = await _session.pair(p);
-                      if (!ok && current()) {
+                      if (current()) {
                         setState(() => _notes[_DeviceAction.link] = const ActionFeedback.info(
-                          '请在系统蓝牙设置中完成配对，然后回到同步器连接。',
+                          '正在等待系统配对确认。如果手机没有弹窗，请下拉通知栏查看蓝牙配对请求，'
+                          '或点下面的「打开系统蓝牙设置」。',
                         ));
                       }
+                      final bool ok = await _session.pair(p);
+                      if (!current()) return;
+                      setState(() => _notes[_DeviceAction.link] = ok
+                          ? const ActionFeedback.success('配对完成，可以点手环连接了。')
+                          : const ActionFeedback.info(
+                              '系统还没有完成配对。请下拉通知栏确认，或点「打开系统蓝牙设置」。',
+                            ));
                     }),
                     child: const Text('配对'),
                   ),
@@ -373,6 +649,22 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   },
             icon: const Icon(AppIcons.search, size: 18),
             label: Text(_searched ? '再搜一次' : '搜索附近设备'),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: locked ? null : () => unawaited(_showPairingGuide()),
+            icon: const Icon(AppIcons.info, size: 18),
+            label: const Text('配对向导'),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: locked ? null : () => unawaited(_session.openBluetoothSettings()),
+            icon: const Icon(AppIcons.settings, size: 18),
+            label: const Text('打开系统蓝牙设置'),
           ),
         ),
         if (_session.adapter != 'on')
@@ -524,8 +816,22 @@ class _DeviceScreenState extends State<DeviceScreen> {
     );
   }
 
-  Future<void> _openFiles() async {
+  Future<void> _openLog() async {
     final session = _session;
+    final project = ProjectScope.read(context);
+    final tone = TonePalette.device(context);
+    await Navigator.of(context).push(
+      makerRoute(
+        label: '运行日志',
+        page: const LogScreen(),
+        tone: (_) => tone,
+        session: session,
+        project: project,
+      ),
+    );
+  }
+
+  Future<void> _openFiles() async {    final session = _session;
     final project = ProjectScope.read(context);
     final tone = TonePalette.device(context);
     await Navigator.of(context).push(
@@ -1082,6 +1388,64 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
 }
 
+/// AuthKey 输入框。控制器由对话框自己持有：对话框还在退场动画里时，
+/// 调用方 Future 已经返回，提前 dispose 会让仍在树上的 TextField 崩溃。
+class _AuthKeyDialog extends StatefulWidget {
+  const _AuthKeyDialog({this.initial});
+
+  final String? initial;
+
+  @override
+  State<_AuthKeyDialog> createState() => _AuthKeyDialogState();
+}
+
+class _AuthKeyDialogState extends State<_AuthKeyDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initial ?? '');
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('BLE AuthKey'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '16 字节密钥，即小米运动健康绑定日志里的 encryptKey（32 位十六进制）。'
+              '只保存在本机应用私有存储，不会上传。',
+              style: TextStyle(fontSize: 12.5),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _controller,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'AuthKey（32 位十六进制）',
+                hintText: '00112233445566778899aabbccddeeff',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: const Text('保存'),
+        ),
+      ],
+    );
+  }
+}
+
 /// 链路阶段的小胶囊。颜色只承担"通/没通"，文字负责说清在哪一步，
 /// 免得用户把"正在接通"和"已握手"看成同一个状态。
 class _StatusBadge extends StatelessWidget {
@@ -1122,3 +1486,6 @@ class _StatusBadge extends StatelessWidget {
     );
   }
 }
+
+
+

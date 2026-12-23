@@ -1,9 +1,9 @@
-# Chaos 同步器
+# ChaosConnect（手机端）
 
 在 Windows 或 Android 上制作字体和图标，保存为 Chaos 专属美化包（`.chp`），
-或经 **ChaosConnect v1** 的经典蓝牙直接同步到手环，不必再生成投递表盘。
+或经 **ChaosConnect v1** 的经典蓝牙 / BLE 直接同步到手环，不必再生成投递表盘。
 
-这是 Kotlin 版 [chaos-bandpack](../chaos-bandpack) 的 Flutter 重写: 打包链路与 PC 脚本
+这是 Kotlin 版 chaos-bandpack 的 Flutter 重写: 打包链路与 PC 脚本
 逐字节一致, 动效更强, 默认主题还原 Paper 那套。
 
 ## 能做什么
@@ -64,7 +64,7 @@ P0 的四个桌面、美化插件与 P1 的六个工具插件已内置。P2 暂�
 SPP 默认值, 连不上手环的私有服务。两端同名同语义(方法 `adapter` / `permissions` /
 `bonded` / `discover` / `pair` / `connect` / `send` / `close`, 回调 `chunk` / `closed`):
 
-- Android: `android/app/src/main/kotlin/com/chaos/chaos_bandpack/MainActivity.kt`
+- Android: `android/app/src/main/kotlin/com/chaos/chaosconnect/MainActivity.kt`
 - Windows: `windows/runner/spp_channel.cc`(WinSock 的 `AF_BTH` / RFCOMM)。
 
 Windows 优先用服务 UUID 查 SDP；未发现该服务、握手前被拒绝或等待超出第一阶段的预算时，

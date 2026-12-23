@@ -316,6 +316,26 @@ abstract final class PluginSync {
     const logLimit = 4096;
     final report = StringBuffer();
 
+    // 先问宿主自己的原生插件表：文件在不在、insmod 日志写了什么，
+    // 都不等于宿主已经登记了这个插件。这一行才是入口是否存在的直接依据。
+    try {
+      final installed = await installedNative(engine);
+      if (installed.isEmpty) {
+        report.writeln('host.native=none');
+      } else {
+        report.writeln(
+          'host.native=' +
+              installed
+                  .map((p) =>
+                      '${p.slot}:${p.id ?? '-'}:${p.name}:${p.enabled ? 'enabled' : 'disabled'}')
+                  .join(' | '),
+        );
+      }
+    } catch (error) {
+      report.writeln('host.native=error $error');
+    }
+    report.writeln();
+
     Future<void> addLog(String path) async {
       report.writeln(path);
       try {
@@ -343,6 +363,20 @@ abstract final class PluginSync {
       found = true;
       for (final module in modules) {
         report.writeln('$path/${module.name}（${module.size} B）');
+      }
+      if (files.any((file) => !file.isDir && file.name == manifestName)) {
+        try {
+          final manifest = utf8.decode(
+            await engine.readFile('$path/$manifestName', limit: 512),
+            allowMalformed: true,
+          );
+          report.writeln('plugin.cfg:');
+          report.writeln(manifest.trimRight());
+        } catch (_) {
+          report.writeln('plugin.cfg 读取失败');
+        }
+      } else {
+        report.writeln('缺少 plugin.cfg');
       }
       if (files.any((file) => !file.isDir && file.name == 'disabled' && file.size > 0)) {
         report.writeln('已设为停用');

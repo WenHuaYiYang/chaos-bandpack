@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/pack/chaos_plugin_pack.dart';
-import 'package:chaos_bandpack/ui/component/feedback_banner.dart';
-import 'package:chaos_bandpack/ui/component/plugin_install_sheet.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/pack/chaos_plugin_pack.dart';
+import 'package:chaos_connect/ui/component/feedback_banner.dart';
+import 'package:chaos_connect/ui/component/plugin_install_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

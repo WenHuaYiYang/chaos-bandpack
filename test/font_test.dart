@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/font/charset.dart';
-import 'package:chaos_bandpack/font/font_subset.dart';
-import 'package:chaos_bandpack/font/metrics.dart';
-import 'package:chaos_bandpack/font/sfnt.dart';
+import 'package:chaos_connect/font/charset.dart';
+import 'package:chaos_connect/font/font_subset.dart';
+import 'package:chaos_connect/font/metrics.dart';
+import 'package:chaos_connect/font/sfnt.dart';
 import 'package:test/test.dart';
 
 /// 本机候选源字体（按“能覆盖 GB2312 全量”优先排列）。

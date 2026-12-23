@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/chaos/delivery.dart';
-import 'package:chaos_bandpack/chaos/file_engine.dart';
-import 'package:chaos_bandpack/chaos/session.dart';
-import 'package:chaos_bandpack/chaos/session_scope.dart';
-import 'package:chaos_bandpack/protocol/cc_client.dart';
-import 'package:chaos_bandpack/protocol/ops.dart';
-import 'package:chaos_bandpack/ui/component/app_icons.dart';
-import 'package:chaos_bandpack/ui/component/feedback_banner.dart';
-import 'package:chaos_bandpack/ui/screen/device_screen.dart';
+import 'package:chaos_connect/chaos/delivery.dart';
+import 'package:chaos_connect/chaos/file_engine.dart';
+import 'package:chaos_connect/chaos/session.dart';
+import 'package:chaos_connect/chaos/session_scope.dart';
+import 'package:chaos_connect/protocol/cc_client.dart';
+import 'package:chaos_connect/protocol/ops.dart';
+import 'package:chaos_connect/ui/component/app_icons.dart';
+import 'package:chaos_connect/ui/component/feedback_banner.dart';
+import 'package:chaos_connect/ui/screen/device_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

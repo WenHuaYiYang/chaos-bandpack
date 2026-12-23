@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/project/chaos_project.dart';
-import 'package:chaos_bandpack/project/project_actions.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/project/chaos_project.dart';
+import 'package:chaos_connect/project/project_actions.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,13 +1,13 @@
-import 'package:chaos_bandpack/chaos/delivery.dart';
-import 'package:chaos_bandpack/chaos/file_engine.dart';
-import 'package:chaos_bandpack/chaos/plugin_sync.dart';
-import 'package:chaos_bandpack/chaos/session.dart';
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/pack/chaos_plugin_pack.dart';
-import 'package:chaos_bandpack/pack/official_plugins.dart';
-import 'package:chaos_bandpack/protocol/cc_client.dart';
-import 'package:chaos_bandpack/protocol/frame_link.dart';
-import 'package:chaos_bandpack/protocol/ops.dart';
+import 'package:chaos_connect/chaos/delivery.dart';
+import 'package:chaos_connect/chaos/file_engine.dart';
+import 'package:chaos_connect/chaos/plugin_sync.dart';
+import 'package:chaos_connect/chaos/session.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/pack/chaos_plugin_pack.dart';
+import 'package:chaos_connect/pack/official_plugins.dart';
+import 'package:chaos_connect/protocol/cc_client.dart';
+import 'package:chaos_connect/protocol/frame_link.dart';
+import 'package:chaos_connect/protocol/ops.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_device.dart';

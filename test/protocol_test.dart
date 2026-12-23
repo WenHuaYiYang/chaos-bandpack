@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:test/test.dart';
 
-import 'package:chaos_bandpack/protocol/cc_client.dart';
-import 'package:chaos_bandpack/protocol/ccn1.dart';
-import 'package:chaos_bandpack/protocol/frame_link.dart';
-import 'package:chaos_bandpack/protocol/crc32.dart';
-import 'package:chaos_bandpack/protocol/ops.dart';
-import 'package:chaos_bandpack/protocol/wear_packet.dart';
+import 'package:chaos_connect/protocol/cc_client.dart';
+import 'package:chaos_connect/protocol/ccn1.dart';
+import 'package:chaos_connect/protocol/frame_link.dart';
+import 'package:chaos_connect/protocol/crc32.dart';
+import 'package:chaos_connect/protocol/ops.dart';
+import 'package:chaos_connect/protocol/wear_packet.dart';
 
 Uint8List hex(String s) {
   final clean = s.replaceAll(RegExp(r'\s+'), '');
@@ -189,6 +189,9 @@ class _RecordingTransport implements CcTransport {
 
   @override
   Stream<Uint8List> get incoming => _in.stream;
+
+  @override
+  Object? get failure => null;
 
   @override
   void send(Uint8List packet) => sent.add(packet);

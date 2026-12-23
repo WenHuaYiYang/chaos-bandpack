@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/chaos/delivery.dart';
-import 'package:chaos_bandpack/protocol/ccn1.dart';
-import 'package:chaos_bandpack/protocol/crc32.dart';
-import 'package:chaos_bandpack/protocol/frame_link.dart';
-import 'package:chaos_bandpack/protocol/ops.dart';
-import 'package:chaos_bandpack/protocol/wear_packet.dart';
+import 'package:chaos_connect/chaos/delivery.dart';
+import 'package:chaos_connect/protocol/ccn1.dart';
+import 'package:chaos_connect/protocol/crc32.dart';
+import 'package:chaos_connect/protocol/frame_link.dart';
+import 'package:chaos_connect/protocol/ops.dart';
+import 'package:chaos_connect/protocol/wear_packet.dart';
 
 /// 假设备端: 按 supervisor/bridge 里的语义应答。
 ///

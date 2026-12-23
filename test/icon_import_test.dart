@@ -1,12 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/animated_icons.dart';
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/icon/dgf1.dart';
-import 'package:chaos_bandpack/icon/icon_input_names.dart';
-import 'package:chaos_bandpack/make/icon_import.dart';
-import 'package:chaos_bandpack/make/icon_make.dart';
+import 'package:chaos_connect/icon/animated_icons.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/icon/dgf1.dart';
+import 'package:chaos_connect/icon/icon_input_names.dart';
+import 'package:chaos_connect/make/icon_import.dart';
+import 'package:chaos_connect/make/icon_make.dart';
 import 'package:test/test.dart';
 
 Uint8List fixture(String name) => File('test/fixtures/$name').readAsBytesSync();

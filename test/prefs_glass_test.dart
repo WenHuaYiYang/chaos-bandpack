@@ -1,4 +1,4 @@
-import 'package:chaos_bandpack/ui/prefs.dart';
+import 'package:chaos_connect/ui/prefs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

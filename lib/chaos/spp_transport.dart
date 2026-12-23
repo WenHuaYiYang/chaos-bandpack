@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 import '../protocol/frame_link.dart';
+import 'diagnostics.dart';
 
 /// 设备侧的 SPP 服务 UUID 与声道(docs/CHAOSCONNECT-ANDROID.md)。
 ///
@@ -11,7 +12,7 @@ import '../protocol/frame_link.dart';
 /// 服务通道 19 只在手环侧有意义, 手机不需要指定。
 abstract final class ChaosSpp {
   static const String uuid = '43434e31-0001-4a10-8000-4348414f5301';
-  static const String channel = 'com.chaos.chaos_bandpack/spp';
+  static const String channel = 'com.chaos.chaosconnect/spp';
 
   /// 设备侧一次连接最多只接受 1 条; 读块 4 KiB 是 Kotlin 侧的缓冲, 与协议无关。
   static const int maxConnections = 1;
@@ -19,7 +20,11 @@ abstract final class ChaosSpp {
 
 /// 扫到的一台设备。已配对与否决定能不能直接连 —— 没配对的要先配对。
 class SppPeer {
-  const SppPeer({required this.address, required this.name, required this.paired});
+  const SppPeer({
+    required this.address,
+    required this.name,
+    required this.paired,
+  });
 
   final String address;
   final String name;
@@ -33,8 +38,7 @@ class SppPeer {
 }
 
 /// 与 Android 原生层的窄接口。抽出来是为了能在测试里替换成内存实现。
-abstract class SppPlatform {
-  /// 'on' / 'off' / 'unauthorized' / 'unsupported'
+abstract class SppPlatform {  /// 'on' / 'off' / 'unauthorized' / 'unsupported'
   Future<String> adapterState();
 
   /// 申请电池之外唯一需要的运行时权限(Android 12+ 的 BLUETOOTH_CONNECT)。
@@ -67,8 +71,14 @@ abstract class SppPlatform {
   });
 }
 
+/// 可选能力：把用户带到系统蓝牙设置页。手环发起配对时，系统确认框有时只
+/// 出现在通知栏，应用里给一个明确入口比让用户自己找更可靠。
+abstract class BluetoothSettingsLauncher {
+  Future<void> openBluetoothSettings();
+}
+
 /// 走 MethodChannel 的真实现。
-class MethodChannelSpp implements SppPlatform {
+class MethodChannelSpp implements SppPlatform, BluetoothSettingsLauncher {
   MethodChannelSpp([MethodChannel? channel])
       : _ch = channel ?? const MethodChannel(ChaosSpp.channel) {
     _ch.setMethodCallHandler((call) async {
@@ -79,6 +89,9 @@ class MethodChannelSpp implements SppPlatform {
           break;
         case 'closed':
           _onClosed?.call(call.arguments?.toString() ?? '连接中断');
+          break;
+        case 'log':
+          logDiagnostic('native(spp): ${call.arguments}');
           break;
       }
       return null;
@@ -187,6 +200,9 @@ class MethodChannelSpp implements SppPlatform {
 
   @override
   Future<void> close() => _ch.invokeMethod<void>('close');
+
+  @override
+  Future<void> openBluetoothSettings() => _ch.invokeMethod<void>('settings');
 }
 
 /// 真机载波: 把 socket 的裸流拼成“u32LE 长度 + WearPacket”的帧。
@@ -232,6 +248,7 @@ class SppTransport implements CcTransport {
   Object? _failure;
   Future<void>? _closing;
 
+  @override
   Object? get failure => _failure;
 
   @override

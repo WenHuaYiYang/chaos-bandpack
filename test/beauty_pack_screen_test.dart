@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/chaos/beauty_sync.dart';
-import 'package:chaos_bandpack/chaos/session.dart';
-import 'package:chaos_bandpack/chaos/session_scope.dart';
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/pack/beauty_pack.dart';
-import 'package:chaos_bandpack/ui/screen/beauty_pack_screen.dart';
+import 'package:chaos_connect/chaos/beauty_sync.dart';
+import 'package:chaos_connect/chaos/session.dart';
+import 'package:chaos_connect/chaos/session_scope.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/pack/beauty_pack.dart';
+import 'package:chaos_connect/ui/screen/beauty_pack_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

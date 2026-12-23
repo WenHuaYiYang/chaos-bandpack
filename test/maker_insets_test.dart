@@ -1,6 +1,6 @@
-import 'package:chaos_bandpack/ui/chaos_app.dart';
-import 'package:chaos_bandpack/ui/screen/font_screen.dart';
-import 'package:chaos_bandpack/ui/theme/paper_palette.dart';
+import 'package:chaos_connect/ui/chaos_app.dart';
+import 'package:chaos_connect/ui/screen/font_screen.dart';
+import 'package:chaos_connect/ui/theme/paper_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

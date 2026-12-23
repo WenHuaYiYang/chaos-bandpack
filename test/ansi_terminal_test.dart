@@ -1,4 +1,4 @@
-import 'package:chaos_bandpack/chaos/ansi_terminal.dart';
+import 'package:chaos_connect/chaos/ansi_terminal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

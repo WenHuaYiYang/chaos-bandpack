@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.chaos.chaos_bandpack"
+    namespace = "com.chaos.chaosconnect"
     compileSdk = flutter.compileSdkVersion
     // 本机 SDK 是手动解包的(没有 package.xml), AGP 的自动补装认不出来, 会去远端
     // 拉清单并卡住。写死已解包的这版, 直接用它。
@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.chaos.chaos_bandpack"
+        applicationId = "com.chaos.chaosconnect"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

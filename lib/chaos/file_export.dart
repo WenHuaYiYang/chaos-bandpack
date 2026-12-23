@@ -10,7 +10,7 @@ class FileExport {
   FileExport(this._engine, {bool? android})
       : _android = android ?? Platform.isAndroid;
 
-  static const _documents = MethodChannel('com.chaos.chaos_bandpack/documents');
+  static const _documents = MethodChannel('com.chaos.chaosconnect/documents');
 
   final FileEngine _engine;
   final bool _android;

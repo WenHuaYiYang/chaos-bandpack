@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import 'app_info.dart';
+import 'chaos/diagnostics.dart';
+import 'chaos/plugin_inbox.dart';
 import 'pack/preview_factory.dart';
 import 'ui/chaos_app.dart';
 import 'ui/prefs.dart';
@@ -16,15 +19,17 @@ Future<void> main() async {
   PreviewFactory.fontFamily = 'MiSans';
   final UiPrefs prefs = await UiPrefs.load();
   TonePalette.style = prefs.style;
+  await PluginInbox.init();
+  logDiagnostic('ChaosConnect $appVersionLabel 启动');
   runApp(LiquidGlassWidgets.wrap(
     // MaterialApp 的 ThemeMode 与系统明暗可能不一致, 交给玻璃组件按主题走。
     brightnessResolver: Theme.maybeBrightnessOf,
-    child: ChaosBandpackApp(prefs: prefs),
+    child: ChaosConnectApp(prefs: prefs),
   ));
 }
 
-class ChaosBandpackApp extends StatelessWidget {
-  const ChaosBandpackApp({required this.prefs, super.key});
+class ChaosConnectApp extends StatelessWidget {
+  const ChaosConnectApp({required this.prefs, super.key});
 
   final UiPrefs prefs;
 
@@ -37,8 +42,9 @@ class ChaosBandpackApp extends StatelessWidget {
         return UiPrefsScope(
           prefs: prefs,
           child: MaterialApp(
-            title: 'Chaos 同步器',
+            title: 'ChaosConnect',
             debugShowCheckedModeBanner: false,
+            scaffoldMessengerKey: PluginInbox.messengerKey,
             theme: PaperPalette.theme(Brightness.light),
             darkTheme: PaperPalette.theme(Brightness.dark),
             themeMode: prefs.appearance.mode,

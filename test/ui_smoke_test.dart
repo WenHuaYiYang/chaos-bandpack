@@ -1,8 +1,8 @@
-import 'package:chaos_bandpack/ui/chaos_app.dart';
-import 'package:chaos_bandpack/ui/component/nav_capsule.dart';
-import 'package:chaos_bandpack/ui/component/nav_rail.dart';
-import 'package:chaos_bandpack/ui/prefs.dart';
-import 'package:chaos_bandpack/ui/theme/paper_palette.dart';
+import 'package:chaos_connect/ui/chaos_app.dart';
+import 'package:chaos_connect/ui/component/nav_capsule.dart';
+import 'package:chaos_connect/ui/component/nav_rail.dart';
+import 'package:chaos_connect/ui/prefs.dart';
+import 'package:chaos_connect/ui/theme/paper_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,7 +33,7 @@ void main() {
   testWidgets('应用外壳能建起来并切完全部页签', (WidgetTester tester) async {
     await boot(tester);
 
-    expect(find.text('Chaos 同步器'), findsWidgets);
+    expect(find.text('ChaosConnect'), findsWidgets);
     expect(find.text('字体制作'), findsWidgets);
 
     // 底栏四格: 首页 / 商店 / 设置 / 设备。制作页不在底栏。

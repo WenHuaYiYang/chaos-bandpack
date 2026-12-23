@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/chaos/session.dart';
-import 'package:chaos_bandpack/chaos/session_scope.dart';
-import 'package:chaos_bandpack/chaos/spp_transport.dart';
-import 'package:chaos_bandpack/ui/screen/device_screen.dart';
-import 'package:chaos_bandpack/ui/theme/paper_palette.dart';
-import 'package:chaos_bandpack/ui/theme/tone.dart';
+import 'package:chaos_connect/chaos/session.dart';
+import 'package:chaos_connect/chaos/session_scope.dart';
+import 'package:chaos_connect/chaos/spp_transport.dart';
+import 'package:chaos_connect/ui/screen/device_screen.dart';
+import 'package:chaos_connect/ui/theme/paper_palette.dart';
+import 'package:chaos_connect/ui/theme/tone.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -138,7 +138,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.textContaining('附近没有搜到新设备'), findsOneWidget);
+    expect(find.textContaining('附近没有搜到小米手环'), findsOneWidget);
     expect(find.text('再搜一次'), findsOneWidget);
   });
 }

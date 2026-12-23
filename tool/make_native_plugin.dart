@@ -13,8 +13,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/pack/chaos_plugin_pack.dart';
+import 'package:chaosconnect/icon/device_target.dart';
+import 'package:chaosconnect/pack/chaos_plugin_pack.dart';
 
 void main(List<String> args) {
   if (args.length != 2 && args.length != 5) {

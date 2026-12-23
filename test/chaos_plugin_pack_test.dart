@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/pack/chaos_plugin_pack.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/pack/chaos_plugin_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 最小的合法字节码：CXB1 头 + 一个 HALT。

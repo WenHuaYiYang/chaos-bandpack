@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/chaos/delivery.dart';
-import 'package:chaos_bandpack/chaos/session.dart';
-import 'package:chaos_bandpack/chaos/session_scope.dart';
-import 'package:chaos_bandpack/protocol/cc_client.dart';
-import 'package:chaos_bandpack/protocol/ops.dart';
-import 'package:chaos_bandpack/ui/screen/nsh_screen.dart';
+import 'package:chaos_connect/chaos/delivery.dart';
+import 'package:chaos_connect/chaos/session.dart';
+import 'package:chaos_connect/chaos/session_scope.dart';
+import 'package:chaos_connect/protocol/cc_client.dart';
+import 'package:chaos_connect/protocol/ops.dart';
+import 'package:chaos_connect/ui/screen/nsh_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -12,8 +12,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/pack/chaos_plugin_pack.dart';
+import 'package:chaosconnect/icon/device_target.dart';
+import 'package:chaosconnect/pack/chaos_plugin_pack.dart';
 
 /// 与 _deploy/demo01/main.cxb 逐字节相同的一份字节码。
 ///

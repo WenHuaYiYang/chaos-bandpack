@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/lvgl_icon_codec.dart';
-import 'package:chaos_bandpack/pack/cipk.dart';
-import 'package:chaos_bandpack/pack/nine_pack_builder.dart';
-import 'package:chaos_bandpack/pack/nine_shell_builder.dart';
-import 'package:chaos_bandpack/pack/pack_builders.dart';
-import 'package:chaos_bandpack/pack/shell_writer.dart';
+import 'package:chaos_connect/icon/lvgl_icon_codec.dart';
+import 'package:chaos_connect/pack/cipk.dart';
+import 'package:chaos_connect/pack/nine_pack_builder.dart';
+import 'package:chaos_connect/pack/nine_shell_builder.dart';
+import 'package:chaos_connect/pack/pack_builders.dart';
+import 'package:chaos_connect/pack/shell_writer.dart';
 import 'package:test/test.dart';
 
 /// 9 Pro 的清单模板: 只要占位符出现一次就够了, 其余是设备侧 Lua 的无关内容。

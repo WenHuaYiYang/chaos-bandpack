@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app_info.dart';
 import '../../font/charset.dart';
 import '../component/maker_scaffold.dart';
 import '../component/segmented.dart';
@@ -184,7 +185,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Chaos 同步器 2.0.0', style: theme.textTheme.titleMedium),
+                Text('ChaosConnect $appVersion', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
                 const Wrap(
                   spacing: 8,

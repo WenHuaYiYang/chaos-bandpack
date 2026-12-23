@@ -63,6 +63,9 @@ abstract class CcTransport {
 
   /// 载波断开时完成。心跳与重连都靠它判断。
   Future<void> get closed;
+
+  /// 非正常断开的原因；正常 close 时为 null。
+  Object? get failure => null;
 }
 
 /// 内存载波: 把两个连接对插, 用于协议层自测。
@@ -84,6 +87,9 @@ class LoopbackTransport implements CcTransport {
 
   @override
   Stream<Uint8List> get incoming => _in.stream;
+
+  @override
+  Object? get failure => null;
 
   @override
   void send(Uint8List packet) {

@@ -3,14 +3,14 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/animated_icons.dart';
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/icon/dgf1.dart';
-import 'package:chaos_bandpack/icon/gif_icons.dart';
-import 'package:chaos_bandpack/icon/icon_spec.dart';
-import 'package:chaos_bandpack/icon/lvgl_icon_codec.dart';
-import 'package:chaos_bandpack/icon/native_icon_stems.dart';
-import 'package:chaos_bandpack/icon/nine_icon_spec.dart';
+import 'package:chaos_connect/icon/animated_icons.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/icon/dgf1.dart';
+import 'package:chaos_connect/icon/gif_icons.dart';
+import 'package:chaos_connect/icon/icon_spec.dart';
+import 'package:chaos_connect/icon/lvgl_icon_codec.dart';
+import 'package:chaos_connect/icon/native_icon_stems.dart';
+import 'package:chaos_connect/icon/nine_icon_spec.dart';
 import 'package:crypto/crypto.dart';
 import 'package:test/test.dart';
 

@@ -1,6 +1,6 @@
 # 插件使用与验证
 
-同步器 Flutter 版 2.0.0（构建 8）。插件安装面向小米手环 10 Pro（p67），固件 3.101.043。完整的[插件阶段计划](https://github.com/WenHuaYiYang/Chaos-Module/blob/codex/plugin-platform/docs/PLUGIN-ROADMAP.md)随 Chaos 宿主维护。
+ChaosConnect Flutter 版 2.0.5（构建 13）。插件安装面向小米手环 10 Pro（p67），固件 3.101.043。完整的[插件阶段计划](https://github.com/WenHuaYiYang/Chaos-Module/blob/codex/plugin-platform/docs/PLUGIN-ROADMAP.md)随 Chaos 宿主维护。
 
 ## 阶段与配套
 

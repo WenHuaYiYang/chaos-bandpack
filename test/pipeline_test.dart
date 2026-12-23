@@ -2,17 +2,17 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/icon/icon_spec.dart';
-import 'package:chaos_bandpack/icon/lvgl_icon_codec.dart';
-import 'package:chaos_bandpack/icon/nine_icon_spec.dart';
-import 'package:chaos_bandpack/make/font_make.dart';
-import 'package:chaos_bandpack/make/pack_make.dart';
-import 'package:chaos_bandpack/pack/cipk.dart';
-import 'package:chaos_bandpack/pack/nine_shell_builder.dart';
-import 'package:chaos_bandpack/pack/pack_builders.dart';
-import 'package:chaos_bandpack/pack/shell_builder.dart';
-import 'package:chaos_bandpack/pack/shell_writer.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/icon/icon_spec.dart';
+import 'package:chaos_connect/icon/lvgl_icon_codec.dart';
+import 'package:chaos_connect/icon/nine_icon_spec.dart';
+import 'package:chaos_connect/make/font_make.dart';
+import 'package:chaos_connect/make/pack_make.dart';
+import 'package:chaos_connect/pack/cipk.dart';
+import 'package:chaos_connect/pack/nine_shell_builder.dart';
+import 'package:chaos_connect/pack/pack_builders.dart';
+import 'package:chaos_connect/pack/shell_builder.dart';
+import 'package:chaos_connect/pack/shell_writer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 端到端: 素材 -> 子集化 -> 打包 -> 解包回读。

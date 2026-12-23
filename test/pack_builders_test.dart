@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/pack/cipk.dart';
-import 'package:chaos_bandpack/pack/pack_builders.dart';
-import 'package:chaos_bandpack/pack/shell_builder.dart';
-import 'package:chaos_bandpack/pack/shell_writer.dart';
+import 'package:chaos_connect/pack/cipk.dart';
+import 'package:chaos_connect/pack/pack_builders.dart';
+import 'package:chaos_connect/pack/shell_builder.dart';
+import 'package:chaos_connect/pack/shell_writer.dart';
 import 'package:test/test.dart';
 
 /// 与 PackWriterTest 同口径的合成素材: 只要形状对, 内容无所谓。

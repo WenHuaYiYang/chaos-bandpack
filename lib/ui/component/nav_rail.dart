@@ -67,7 +67,7 @@ class NavRail extends StatelessWidget {
                 children: <Widget>[
                   // 用应用自己的图标, 而不是再画一枚 home: 侧栏第一行是品牌。
                   Tooltip(
-                    message: 'Chaos 同步器',
+                    message: 'ChaosConnect',
                     child: Image.asset(
                       'assets/brand/app_icon.png',
                       width: collapsed ? 38 : 48,
@@ -79,7 +79,7 @@ class NavRail extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Chaos 同步器',
+                        'ChaosConnect',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: tone.onField,

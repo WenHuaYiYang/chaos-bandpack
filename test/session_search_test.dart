@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/chaos/session.dart';
-import 'package:chaos_bandpack/chaos/spp_transport.dart';
+import 'package:chaos_connect/chaos/session.dart';
+import 'package:chaos_connect/chaos/spp_transport.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 一个只回答"设备有哪些"的假平台。真平台要蓝牙硬件, 这里要测的是会话层

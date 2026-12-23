@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/chaos/session.dart';
-import 'package:chaos_bandpack/chaos/spp_transport.dart';
-import 'package:chaos_bandpack/protocol/cc_client.dart';
-import 'package:chaos_bandpack/protocol/ccn1.dart';
-import 'package:chaos_bandpack/protocol/frame_link.dart';
-import 'package:chaos_bandpack/protocol/ops.dart';
-import 'package:chaos_bandpack/protocol/wear_packet.dart';
+import 'package:chaos_connect/chaos/session.dart';
+import 'package:chaos_connect/chaos/spp_transport.dart';
+import 'package:chaos_connect/protocol/cc_client.dart';
+import 'package:chaos_connect/protocol/ccn1.dart';
+import 'package:chaos_connect/protocol/frame_link.dart';
+import 'package:chaos_connect/protocol/ops.dart';
+import 'package:chaos_connect/protocol/wear_packet.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,7 @@
-name: chaos_bandpack
-description: Chaos 同步器(Flutter 重写) —— 字体包/图标包/动态图标制作 + 通过 ChaosConnect 与手环真实通信。
+name: chaos_connect
+description: ChaosConnect 手机端（Flutter）—— 字体包/图标包/动态图标制作 + 通过 ChaosConnect 与手环真实通信。
 publish_to: 'none'
-version: 2.0.0+8
+version: 2.0.14+22
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -14,6 +14,7 @@ dependencies:
   image: ^4.2.3
   archive: ^3.6.1
   crypto: ^3.0.5
+  pointycastle: ^3.9.1
   shared_preferences: ^2.3.2
   # 界面图标统一用 MingCute(https://www.mingcute.com/)的 Line/Fill 双字形,
   # 自带 2 套 ttf, 不依赖联网取图; 图标的码点常量在包内生成, 不手抄。
@@ -46,3 +47,4 @@ flutter:
     - family: MiSans
       fonts:
         - asset: assets/fonts/MiSans-Regular.ttf
+

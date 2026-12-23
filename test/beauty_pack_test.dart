@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/icon/animated_icons.dart';
-import 'package:chaos_bandpack/icon/device_target.dart';
-import 'package:chaos_bandpack/icon/dgf1.dart';
-import 'package:chaos_bandpack/icon/lvgl_icon_codec.dart';
-import 'package:chaos_bandpack/pack/beauty_pack.dart';
+import 'package:chaos_connect/icon/animated_icons.dart';
+import 'package:chaos_connect/icon/device_target.dart';
+import 'package:chaos_connect/icon/dgf1.dart';
+import 'package:chaos_connect/icon/lvgl_icon_codec.dart';
+import 'package:chaos_connect/pack/beauty_pack.dart';
 import 'package:crypto/crypto.dart';
 import 'package:test/test.dart';
 

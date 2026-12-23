@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chaos_bandpack/pack/cipk.dart';
-import 'package:chaos_bandpack/pack/shell_builder.dart';
+import 'package:chaos_connect/pack/cipk.dart';
+import 'package:chaos_connect/pack/shell_builder.dart';
 import 'package:test/test.dart';
 
 /// 用 bandpack 仓库里的金标准素材对拍 —— 这些文件是 PC 侧脚本产出的真货,

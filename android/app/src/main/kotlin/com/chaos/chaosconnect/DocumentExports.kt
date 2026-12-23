@@ -1,4 +1,4 @@
-package com.chaos.chaos_bandpack
+package com.chaos.chaosconnect
 
 import android.app.Activity
 import android.content.Intent
@@ -18,7 +18,7 @@ internal class DocumentExports(
     messenger: BinaryMessenger,
     private val io: Executor,
 ) {
-    private val channel = MethodChannel(messenger, "com.chaos.chaos_bandpack/documents")
+    private val channel = MethodChannel(messenger, "com.chaos.chaosconnect/documents")
     private val resolver = activity.contentResolver
     private var picker: MethodChannel.Result? = null
 
